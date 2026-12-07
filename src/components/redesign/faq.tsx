@@ -18,7 +18,7 @@ const FAQ_DATA = [
   },
   {
     q: "¿Con qué teléfonos funciona Rituo?",
-    a: "Para iPhone con sistema operativo iOS 17 en adelante, y muy pronto para Android.",
+    a: "Funciona en iPhone (necesita iOS 17 o superior). La versión para Android llega en diciembre.",
   },
   {
     q: "¿Cómo funciona Rituo?",

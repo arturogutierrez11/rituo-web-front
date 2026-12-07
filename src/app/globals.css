@@ -1447,14 +1447,44 @@ main { position: relative; z-index: 1; }
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 6px 12px;
+  gap: 4px 10px;
   margin: 0;
-  color: rgba(255, 255, 255, 0.86);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.rt-hero-offer__price strong { color: #fff; font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
+
+.rt-hero-offer__alt {
+  margin: -10px 0 0;
+  text-wrap: balance;
+  color: rgba(255, 255, 255, 0.85);
   font-family: var(--font-sans);
   font-size: 15px;
 }
 
-.rt-hero-offer__price strong { color: #fff; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.rt-hero-offer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-hero-offer__chips li {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+}
 
 .rt-hero-offer__actions {
   display: flex;
@@ -1475,9 +1505,10 @@ main { position: relative; z-index: 1; }
 
 .rt-hero-offer__note {
   margin: 0;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.88);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 /* ─── Home: bloque del producto (#producto) ─── */
@@ -1531,6 +1562,16 @@ main { position: relative; z-index: 1; }
   color: var(--text-body, #4b5468);
   font-size: 15px;
 }
+
+.rt-offer__lifetime {
+  margin: 0 auto 24px;
+  max-width: 440px;
+  color: var(--text-body, #4b5468);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.rt-offer__lifetime strong { color: var(--text-strong, #212749); }
 
 .rt-offer__features {
   display: grid;

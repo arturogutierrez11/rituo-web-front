@@ -1,4 +1,11 @@
-import { COMPATIBILITY, CURRENCY, TRANSFER_PRICE, UNIT_PRICE } from "@/data/pricing";
+import {
+  COMPATIBILITY,
+  CURRENCY,
+  INSTALLMENTS,
+  ONE_TIME_PAYMENT,
+  TRANSFER_PRICE,
+  UNIT_PRICE,
+} from "@/data/pricing";
 import { formatCurrency } from "@/lib/format-currency";
 
 export function HeroVideo() {
@@ -83,12 +90,19 @@ export function HeroVideo() {
           className="rt-hero-offer"
           style={{ animation: "rt-fadeUp 1.1s var(--ease-calm, ease-out) 0.3s both" }}
         >
+          {/* El anuncio promete el precio por transferencia: va grande. */}
           <p className="rt-hero-offer__price">
-            <strong>{formatCurrency(UNIT_PRICE, CURRENCY)}</strong>
-            <span>
-              {formatCurrency(TRANSFER_PRICE, CURRENCY)} por transferencia · Envío gratis
-            </span>
+            <strong>{formatCurrency(TRANSFER_PRICE, CURRENCY)}</strong>
+            <span>por transferencia</span>
           </p>
+          <p className="rt-hero-offer__alt">
+            {formatCurrency(UNIT_PRICE, CURRENCY)} con Mercado Pago · {INSTALLMENTS} cuotas sin
+            interés
+          </p>
+          <ul className="rt-hero-offer__chips">
+            <li>Envío gratis</li>
+            <li>{ONE_TIME_PAYMENT}</li>
+          </ul>
           <div className="rt-hero-offer__actions">
             <a href="#producto" className="rt-btn rt-btn--on-dark">
               Comprar Rituo <span aria-hidden="true">→</span>
@@ -97,7 +111,7 @@ export function HeroVideo() {
               Cómo funciona
             </a>
           </div>
-          <p className="rt-hero-offer__note">{COMPATIBILITY} · Android, muy pronto</p>
+          <p className="rt-hero-offer__note">{COMPATIBILITY}</p>
         </div>
       </div>
 

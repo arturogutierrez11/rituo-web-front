@@ -25,5 +25,6 @@ export const INSTALLMENTS = 3;
 
 export const SHIPPING_TIME = "3 a 5 días hábiles";
 export const RETURNS_POLICY = "30 días para cambios";
-export const COMPATIBILITY = "Solo iPhone con iOS 17 o superior";
-export const ONE_TIME_PAYMENT = "Pago único: la app es tuya para siempre, sin abono mensual";
+export const COMPATIBILITY = "Para iPhone · Android llega en diciembre";
+export const ONE_TIME_PAYMENT = "Pago único de por vida";
+export const ONE_TIME_PAYMENT_DETAIL = "Pagás una vez y listo: sin renovaciones, sin membresías, sin abonos.";

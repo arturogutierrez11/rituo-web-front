@@ -6,6 +6,7 @@ import {
   INSTALLMENTS,
   LIST_PRICE,
   ONE_TIME_PAYMENT,
+  ONE_TIME_PAYMENT_DETAIL,
   RETURNS_POLICY,
   SHIPPING_TIME,
   TRANSFER_DISCOUNT_PERCENT,
@@ -24,10 +25,9 @@ const TILES = [
 
 const FEATURES = [
   "Tarjeta Rituo NFC + la app para iPhone",
-  ONE_TIME_PAYMENT,
   `Envío gratis · llega en ${SHIPPING_TIME}`,
   RETURNS_POLICY,
-  `${COMPATIBILITY} (Android, muy pronto)`,
+  COMPATIBILITY,
 ];
 
 /** Las preguntas más abiertas en la home (Clarity, 7 días al 6/12/2026), con las respuestas del FAQ. */
@@ -46,7 +46,7 @@ const QUICK_ANSWERS = [
   },
   {
     q: "¿Con qué teléfonos funciona?",
-    a: "iPhone con iOS 17 o superior. Android, muy pronto.",
+    a: "Con iPhone. La versión para Android llega en diciembre.",
   },
 ];
 
@@ -111,6 +111,10 @@ export function Producto() {
           </p>
           <p className="rt-offer__installments">
             o {INSTALLMENTS} cuotas sin interés con Mercado Pago
+          </p>
+
+          <p className="rt-offer__lifetime">
+            <strong>{ONE_TIME_PAYMENT}.</strong> {ONE_TIME_PAYMENT_DETAIL}
           </p>
 
           <BuyButton>Comprar Rituo</BuyButton>

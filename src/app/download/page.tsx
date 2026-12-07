@@ -122,7 +122,7 @@ export default function DownloadPage() {
           </a>
 
           <span
-            aria-label="Disponible en Google Play, muy pronto"
+            aria-label="Google Play, llega en diciembre"
             style={{
               display: "flex",
               alignItems: "center",
@@ -158,13 +158,13 @@ export default function DownloadPage() {
                 marginLeft: 6,
               }}
             >
-              Muy pronto
+              En diciembre
             </span>
           </span>
         </div>
 
         <p style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: "rgba(255,255,255,0.5)", margin: 0 }}>
-          Ya disponible para iPhone. La versión para Android está en camino.
+          Ya disponible para iPhone. La versión para Android llega en diciembre.
         </p>
       </section>
     </main>
