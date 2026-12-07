@@ -1,6 +1,20 @@
 import Image from "next/image";
 
-import { RtButton } from "./rt-button";
+import {
+  COMPATIBILITY,
+  CURRENCY,
+  INSTALLMENTS,
+  LIST_PRICE,
+  ONE_TIME_PAYMENT,
+  RETURNS_POLICY,
+  SHIPPING_TIME,
+  TRANSFER_DISCOUNT_PERCENT,
+  TRANSFER_PRICE,
+  UNIT_PRICE,
+} from "@/data/pricing";
+import { formatCurrency } from "@/lib/format-currency";
+
+import { BuyButton } from "./buy-button";
 
 const TILES = [
   { id: "product-card", src: "/images/redesign/product-card.jpg", alt: "Tarjeta Rituo sola" },
@@ -9,10 +23,31 @@ const TILES = [
 ];
 
 const FEATURES = [
-  "Tarjeta Rituo NFC",
-  "Suscripción lifetime a la app",
-  "Envío gratis",
-  "Compatible con iOS",
+  "Tarjeta Rituo NFC + la app para iPhone",
+  ONE_TIME_PAYMENT,
+  `Envío gratis · llega en ${SHIPPING_TIME}`,
+  RETURNS_POLICY,
+  `${COMPATIBILITY} (Android, muy pronto)`,
+];
+
+/** Las preguntas más abiertas en la home (Clarity, 7 días al 6/12/2026), con las respuestas del FAQ. */
+const QUICK_ANSWERS = [
+  {
+    q: "¿Para qué sirve la tarjeta?",
+    a: "No la necesitás para bloquear: la acercás solo si querés desbloquear tus apps antes de tiempo.",
+  },
+  {
+    q: "¿Modo o Ritual?",
+    a: "Un Modo lo activás en el momento. Un Ritual se repite solo, en los días y horarios que elijas.",
+  },
+  {
+    q: "¿Y si pierdo la tarjeta?",
+    a: "Tenés una Salida de emergencia para recuperar tus apps y vincular una tarjeta nueva.",
+  },
+  {
+    q: "¿Con qué teléfonos funciona?",
+    a: "iPhone con iOS 17 o superior. Android, muy pronto.",
+  },
 ];
 
 export function Producto() {
@@ -50,69 +85,50 @@ export function Producto() {
               className="rt-product-tile"
               style={{ position: "relative", width: "100%", height: 320, borderRadius: 20, overflow: "hidden" }}
             >
-              <Image src={tile.src} alt={tile.alt} fill sizes="(max-width: 860px) 100vw, 33vw" style={{ objectFit: "cover" }} />
+              {/* Eager: el anuncio aterriza directo en #producto y las fotos tienen que estar. */}
+              <Image
+                src={tile.src}
+                alt={tile.alt}
+                fill
+                loading="eager"
+                sizes="(max-width: 860px) 100vw, 33vw"
+                style={{ objectFit: "cover" }}
+              />
             </div>
           ))}
         </div>
 
-        <div style={{ maxWidth: 560, margin: "0 auto", textAlign: "center" }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 14, marginBottom: 12 }}>
-            <span
-              style={{
-                fontFamily: "var(--font-sans)",
-                fontWeight: 700,
-                color: "var(--text-strong,#212749)",
-                fontSize: 42,
-                letterSpacing: "-0.02em",
-              }}
-            >
-              $49.990
-            </span>
-            <span
-              style={{
-                fontFamily: "var(--font-sans)",
-                fontWeight: 500,
-                color: "var(--text-faint,#8a93a6)",
-                fontSize: 22,
-                textDecoration: "line-through",
-              }}
-            >
-              $69.990
-            </span>
+        <div className="rt-offer">
+          <div className="rt-offer__price">
+            <strong>{formatCurrency(UNIT_PRICE, CURRENCY)}</strong>
+            <s>{formatCurrency(LIST_PRICE, CURRENCY)}</s>
           </div>
-          <p
-            style={{
-              fontFamily: "var(--font-sans)",
-              fontSize: 14,
-              fontWeight: 600,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              color: "var(--text-accent,#495C78)",
-              margin: "0 0 32px",
-            }}
-          >
-            EARLY BIRD
+          <p className="rt-offer__tag">EARLY BIRD</p>
+
+          <p className="rt-offer__transfer">
+            <strong>{formatCurrency(TRANSFER_PRICE, CURRENCY)}</strong> pagando por
+            transferencia ({TRANSFER_DISCOUNT_PERCENT}% OFF)
           </p>
-          <ul
-            style={{
-              listStyle: "none",
-              padding: 0,
-              margin: "0 0 40px",
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-              fontFamily: "var(--font-sans)",
-              fontSize: 16,
-              color: "var(--text-body,#4b5468)",
-            }}
-          >
+          <p className="rt-offer__installments">
+            o {INSTALLMENTS} cuotas sin interés con Mercado Pago
+          </p>
+
+          <BuyButton>Comprar Rituo</BuyButton>
+
+          <ul className="rt-offer__features">
             {FEATURES.map((feature) => (
               <li key={feature}>{feature}</li>
             ))}
           </ul>
-          <RtButton variant="primary" href="/checkout?product=tag-one">
-            Comprar Rituo
-          </RtButton>
+
+          <dl className="rt-offer__faq">
+            {QUICK_ANSWERS.map((item) => (
+              <div key={item.q}>
+                <dt>{item.q}</dt>
+                <dd>{item.a}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

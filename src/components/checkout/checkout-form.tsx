@@ -11,7 +11,13 @@ import {
   comboDiscountRate,
   transferDiscountFor,
 } from "@/lib/payment";
-import { shippingLabels, shippingPrices } from "@/lib/shipping";
+import { shippingPrices } from "@/lib/shipping";
+import {
+  INSTALLMENTS,
+  RETURNS_POLICY,
+  SHIPPING_TIME,
+  TRANSFER_DISCOUNT_PERCENT,
+} from "@/data/pricing";
 import type { PaymentMethod, ShippingMethod } from "@/types/checkout";
 import type { BankTransferDetails } from "@/types/order";
 import type { Product } from "@/types/product";
@@ -20,8 +26,6 @@ interface CheckoutFormProps {
   product: Product;
   initialQuantity?: number;
 }
-
-const SHIPPING_METHODS: ShippingMethod[] = ["standard"];
 
 function readCookie(name: string): string | null {
   const match = document.cookie.match(
@@ -44,7 +48,9 @@ export function CheckoutForm({
   initialQuantity = 1,
 }: CheckoutFormProps) {
   const [quantity, setQuantity] = useState(initialQuantity);
-  const [shipping, setShipping] = useState<ShippingMethod>("standard");
+  // Hay un solo método (estándar, gratis): no se le pregunta a la persona.
+  const shipping: ShippingMethod = "standard";
+  const [showNotes, setShowNotes] = useState(false);
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>("mercadopago");
   const [useShippingAsBilling, setUseShippingAsBilling] = useState(true);
@@ -68,6 +74,10 @@ export function CheckoutForm({
     () => subtotal - comboDiscount - transferDiscount + shippingPrice,
     [comboDiscount, shippingPrice, subtotal, transferDiscount],
   );
+  // Precio de cada medio de pago, para mostrarlo en la opción antes de elegirla.
+  const mercadoPagoTotal = subtotal - comboDiscount + shippingPrice;
+  const transferTotal =
+    mercadoPagoTotal - transferDiscountFor("bank_transfer", subtotal);
 
   useEffect(() => {
     window.fbq?.("track", "ViewContent", {
@@ -321,7 +331,9 @@ export function CheckoutForm({
 
               <p className="co-eyebrow">Finalizá tu compra</p>
               <h1 className="co-title">Tu rituo está más cerca.</h1>
-              <p className="co-subtitle">Completá tus datos para coordinar el envío.</p>
+              <p className="co-subtitle">
+                Tres pasos y listo. Envío gratis a todo el país.
+              </p>
             </>
           )}
 
@@ -332,17 +344,25 @@ export function CheckoutForm({
             ref={formRef}
             style={transferDetails ? { display: "none" } : undefined}
           >
+            <div className="co-mini" aria-live="polite">
+              <span>
+                {product.checkoutName ?? product.name} × {quantity}
+              </span>
+              <strong>{formatCurrency(total, product.currency)}</strong>
+            </div>
+
             <fieldset className="co-section">
               <div className="co-section__head">
                 <span className="co-step">01</span>
-                <h2>Datos de contacto</h2>
+                <h2>Tus datos</h2>
               </div>
-              <div className="co-row-2">
+              <div className="co-row-2 co-row-2--keep">
                 <div className="co-field">
                   <label className="co-label">Nombre</label>
                   <input
                     className="co-input"
                     autoComplete="given-name"
+                    enterKeyHint="next"
                     name="firstName"
                     placeholder="Tu nombre"
                     required
@@ -353,6 +373,7 @@ export function CheckoutForm({
                   <input
                     className="co-input"
                     autoComplete="family-name"
+                    enterKeyHint="next"
                     name="lastName"
                     placeholder="Tu apellido"
                     required
@@ -365,6 +386,8 @@ export function CheckoutForm({
                   <input
                     className="co-input"
                     autoComplete="email"
+                    enterKeyHint="next"
+                    inputMode="email"
                     name="email"
                     placeholder="nombre@email.com"
                     required
@@ -376,6 +399,7 @@ export function CheckoutForm({
                   <input
                     className="co-input"
                     autoComplete="tel"
+                    enterKeyHint="next"
                     name="phone"
                     placeholder="+54 9 11 0000 0000"
                     required
@@ -388,32 +412,38 @@ export function CheckoutForm({
             <fieldset className="co-section">
               <div className="co-section__head">
                 <span className="co-step">02</span>
-                <h2>Dirección de entrega</h2>
+                <h2>¿Dónde te lo mandamos?</h2>
               </div>
+              <p className="co-section__note">
+                Envío gratis · llega en {SHIPPING_TIME}
+              </p>
               <div className="co-field">
                 <label className="co-label">Calle y número</label>
                 <input
                   className="co-input"
                   autoComplete="street-address"
+                  enterKeyHint="next"
                   name="address"
                   placeholder="Av. ejemplo 1234"
                   required
                 />
               </div>
-              <div className="co-row-2">
+              <div className="co-row-2 co-row-2--keep">
                 <div className="co-field">
                   <label className="co-label">Piso (opcional)</label>
                   <input
                     className="co-input"
+                    enterKeyHint="next"
                     maxLength={20}
                     name="floor"
                     placeholder="6"
                   />
                 </div>
                 <div className="co-field">
-                  <label className="co-label">Departamento (opcional)</label>
+                  <label className="co-label">Depto (opcional)</label>
                   <input
                     className="co-input"
+                    enterKeyHint="next"
                     maxLength={20}
                     name="apartment"
                     placeholder="A"
@@ -426,6 +456,7 @@ export function CheckoutForm({
                   <input
                     className="co-input"
                     autoComplete="address-level2"
+                    enterKeyHint="next"
                     name="city"
                     placeholder="Buenos Aires"
                     required
@@ -436,6 +467,7 @@ export function CheckoutForm({
                   <input
                     className="co-input"
                     autoComplete="address-level1"
+                    enterKeyHint="next"
                     name="province"
                     placeholder="Buenos Aires"
                     required
@@ -446,154 +478,39 @@ export function CheckoutForm({
                   <input
                     className="co-input"
                     autoComplete="postal-code"
+                    enterKeyHint="next"
                     name="postalCode"
                     placeholder="C1000"
                     required
                   />
                 </div>
               </div>
-              <div className="co-field">
-                <label className="co-label">Observaciones (opcional)</label>
-                <textarea
-                  className="co-input"
-                  maxLength={300}
-                  name="notes"
-                  placeholder="Entre calles, timbre, horario para recibir, etc."
-                  rows={2}
-                />
-              </div>
+              {showNotes ? (
+                <div className="co-field">
+                  <label className="co-label">Indicaciones para la entrega (opcional)</label>
+                  <textarea
+                    className="co-input"
+                    maxLength={300}
+                    name="notes"
+                    placeholder="Entre calles, timbre, horario para recibir, etc."
+                    rows={2}
+                  />
+                </div>
+              ) : (
+                <button
+                  className="co-link"
+                  onClick={() => setShowNotes(true)}
+                  type="button"
+                >
+                  + Agregar indicaciones para la entrega
+                </button>
+              )}
             </fieldset>
 
             <fieldset className="co-section">
               <div className="co-section__head">
                 <span className="co-step">03</span>
-                <h2>Envío</h2>
-              </div>
-              <div className="co-shipping">
-                {SHIPPING_METHODS.map((method) => (
-                  <label
-                    key={method}
-                    className={`co-shipping-row${shipping === method ? " is-selected" : ""}`}
-                  >
-                    <input
-                      checked={shipping === method}
-                      name="shipping"
-                      onChange={() => setShipping(method)}
-                      type="radio"
-                      value={method}
-                    />
-                    <span className="co-shipping-row__text">
-                      <strong>{shippingLabels[method].title}</strong>
-                      <small>{shippingLabels[method].description}</small>
-                    </span>
-                    <span className="co-shipping-row__price">
-                      {shippingPrices[method] === 0
-                        ? "Gratis"
-                        : formatCurrency(shippingPrices[method], "ARS")}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset className="co-section">
-              <div className="co-section__head">
-                <span className="co-step">04</span>
-                <h2>Facturación</h2>
-              </div>
-              <div className="co-field" style={{ maxWidth: 320 }}>
-                <label className="co-label">DNI</label>
-                <input
-                  className="co-input"
-                  inputMode="numeric"
-                  name="dni"
-                  pattern="\d{7,8}"
-                  placeholder="30123456"
-                  required
-                  title="DNI sin puntos, 7 u 8 dígitos"
-                />
-              </div>
-              <label className="co-checkbox">
-                <input
-                  checked={useShippingAsBilling}
-                  onChange={(event) =>
-                    setUseShippingAsBilling(event.target.checked)
-                  }
-                  type="checkbox"
-                />
-                Usar los mismos datos que el envío
-              </label>
-              {!useShippingAsBilling && (
-                <>
-                  <div className="co-field">
-                    <label className="co-label">Calle y número</label>
-                    <input
-                      className="co-input"
-                      name="billingAddress"
-                      placeholder="Av. ejemplo 1234"
-                      required
-                    />
-                  </div>
-                  <div className="co-row-3">
-                    <div className="co-field">
-                      <label className="co-label">Ciudad</label>
-                      <input className="co-input" name="billingCity" placeholder="Buenos Aires" required />
-                    </div>
-                    <div className="co-field">
-                      <label className="co-label">Provincia</label>
-                      <input
-                        className="co-input"
-                        name="billingProvince"
-                        placeholder="Buenos Aires"
-                        required
-                      />
-                    </div>
-                    <div className="co-field">
-                      <label className="co-label">Código postal</label>
-                      <input className="co-input" name="billingPostalCode" placeholder="C1000" required />
-                    </div>
-                  </div>
-                </>
-              )}
-              <label className="co-checkbox">
-                <input
-                  checked={isBusinessPurchase}
-                  onChange={(event) =>
-                    setIsBusinessPurchase(event.target.checked)
-                  }
-                  type="checkbox"
-                />
-                Comprar como empresa (factura A con CUIT)
-              </label>
-              {isBusinessPurchase && (
-                <div className="co-row-2">
-                  <div className="co-field">
-                    <label className="co-label">CUIT</label>
-                    <input
-                      className="co-input"
-                      inputMode="numeric"
-                      name="cuit"
-                      placeholder="30-12345678-9"
-                      required
-                    />
-                  </div>
-                  <div className="co-field">
-                    <label className="co-label">Razón social</label>
-                    <input
-                      className="co-input"
-                      name="businessName"
-                      placeholder="Tu empresa S.A."
-                      required
-                    />
-                  </div>
-                </div>
-              )}
-            </fieldset>
-
-            <fieldset className="co-section">
-              <div className="co-section__head">
-                <span className="co-step">05</span>
-                <h2>Medio de pago</h2>
+                <h2>Pago</h2>
               </div>
               <div className="co-shipping">
                 <label
@@ -608,7 +525,13 @@ export function CheckoutForm({
                   />
                   <span className="co-shipping-row__text">
                     <strong>Mercado Pago</strong>
-                    <small>Tarjeta, efectivo o dinero en cuenta, de forma segura.</small>
+                    <small>
+                      Tarjeta, efectivo o dinero en cuenta. Hasta {INSTALLMENTS} cuotas
+                      sin interés.
+                    </small>
+                  </span>
+                  <span className="co-shipping-row__price">
+                    {formatCurrency(mercadoPagoTotal, product.currency)}
                   </span>
                 </label>
                 <label
@@ -622,15 +545,115 @@ export function CheckoutForm({
                     value="bank_transfer"
                   />
                   <span className="co-shipping-row__text">
-                    <strong>Transferencia bancaria</strong>
+                    <strong>
+                      Transferencia bancaria{" "}
+                      <em className="co-pill">{TRANSFER_DISCOUNT_PERCENT}% OFF</em>
+                    </strong>
                     <small>Te pasamos los datos y confirmamos cuando se acredita.</small>
                   </span>
-                  <span className="co-shipping-row__price">10% OFF</span>
+                  <span className="co-shipping-row__price">
+                    {formatCurrency(transferTotal, product.currency)}
+                  </span>
                 </label>
               </div>
+
+              <div className="co-field" style={{ maxWidth: 320 }}>
+                <label className="co-label">DNI</label>
+                <input
+                  className="co-input"
+                  enterKeyHint="done"
+                  inputMode="numeric"
+                  name="dni"
+                  pattern="\d{7,8}"
+                  placeholder="30123456"
+                  required
+                  title="DNI sin puntos, 7 u 8 dígitos"
+                />
+                <small className="co-hint">Lo usamos solo para emitir tu factura.</small>
+              </div>
+
+              <details className="co-more">
+                <summary>¿Necesitás factura A o facturar a otra dirección?</summary>
+                <label className="co-checkbox">
+                  <input
+                    checked={!useShippingAsBilling}
+                    onChange={(event) =>
+                      setUseShippingAsBilling(!event.target.checked)
+                    }
+                    type="checkbox"
+                  />
+                  Facturar a otra dirección
+                </label>
+                {!useShippingAsBilling && (
+                  <>
+                    <div className="co-field">
+                      <label className="co-label">Calle y número</label>
+                      <input
+                        className="co-input"
+                        name="billingAddress"
+                        placeholder="Av. ejemplo 1234"
+                        required
+                      />
+                    </div>
+                    <div className="co-row-3">
+                      <div className="co-field">
+                        <label className="co-label">Ciudad</label>
+                        <input className="co-input" name="billingCity" placeholder="Buenos Aires" required />
+                      </div>
+                      <div className="co-field">
+                        <label className="co-label">Provincia</label>
+                        <input
+                          className="co-input"
+                          name="billingProvince"
+                          placeholder="Buenos Aires"
+                          required
+                        />
+                      </div>
+                      <div className="co-field">
+                        <label className="co-label">Código postal</label>
+                        <input className="co-input" name="billingPostalCode" placeholder="C1000" required />
+                      </div>
+                    </div>
+                  </>
+                )}
+                <label className="co-checkbox">
+                  <input
+                    checked={isBusinessPurchase}
+                    onChange={(event) =>
+                      setIsBusinessPurchase(event.target.checked)
+                    }
+                    type="checkbox"
+                  />
+                  Comprar como empresa (factura A con CUIT)
+                </label>
+                {isBusinessPurchase && (
+                  <div className="co-row-2">
+                    <div className="co-field">
+                      <label className="co-label">CUIT</label>
+                      <input
+                        className="co-input"
+                        inputMode="numeric"
+                        name="cuit"
+                        placeholder="30-12345678-9"
+                        required
+                      />
+                    </div>
+                    <div className="co-field">
+                      <label className="co-label">Razón social</label>
+                      <input
+                        className="co-input"
+                        name="businessName"
+                        placeholder="Tu empresa S.A."
+                        required
+                      />
+                    </div>
+                  </div>
+                )}
+              </details>
+
               <p className="co-payment-note">
                 {paymentMethod === "mercadopago"
-                  ? "En el siguiente paso vas a elegir cómo pagar de forma segura con Mercado Pago."
+                  ? "En el siguiente paso elegís cómo pagar, de forma segura, en Mercado Pago."
                   : "Al continuar te mostramos los datos para transferir. El pedido se genera cuando nos avisás que ya hiciste la transferencia."}
               </p>
             </fieldset>
@@ -640,7 +663,9 @@ export function CheckoutForm({
                 ? paymentMethod === "mercadopago"
                   ? "Redirigiendo a Mercado Pago…"
                   : "Cargando datos…"
-                : "Continuar al pago →"}
+                : paymentMethod === "mercadopago"
+                  ? `Pagar ${formatCurrency(total, product.currency)} con Mercado Pago →`
+                  : `Ver datos para transferir ${formatCurrency(total, product.currency)} →`}
             </button>
 
             {errorMessage && (
@@ -705,7 +730,7 @@ export function CheckoutForm({
             )}
             {transferDiscount > 0 && (
               <div>
-                <dt>Descuento por transferencia (10%)</dt>
+                <dt>Descuento por transferencia ({TRANSFER_DISCOUNT_PERCENT}%)</dt>
                 <dd>−{formatCurrency(transferDiscount, product.currency)}</dd>
               </div>
             )}
@@ -720,8 +745,9 @@ export function CheckoutForm({
           </div>
 
           <div className="co-benefits">
+            <div>Envío gratis · llega en {SHIPPING_TIME}</div>
             <div>Pago seguro y datos protegidos</div>
-            <div>30 días para cambios</div>
+            <div>{RETURNS_POLICY}</div>
             <div>Soporte directo de Rituo</div>
           </div>
         </aside>

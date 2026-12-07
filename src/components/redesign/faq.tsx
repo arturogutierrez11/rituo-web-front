@@ -2,11 +2,8 @@
 
 import { useState } from "react";
 
+/** Ordenadas por cuánto se abren (Clarity, 7 días al 6/12/2026): las más buscadas arriba. */
 const FAQ_DATA = [
-  {
-    q: "¿Cómo funciona Rituo?",
-    a: "Elegís qué apps querés dejar afuera y activás un Modo en el momento o programás un Ritual para que se active automáticamente durante tu semana. Mientras Rituo está activo, esas apps quedan bloqueadas. Si querés volver a usarlas antes de que termine, necesitás tu tarjeta.",
-  },
   {
     q: "¿Para qué sirve la tarjeta?",
     a: "Para poner un gesto real entre el impulso y la decisión de volver. No necesitás la tarjeta para empezar a bloquear apps: la necesitás si decidís desbloquearlas antes de tiempo. Ese paso extra hace que volver al teléfono deje de ser automático y vuelva a ser una elección.",
@@ -14,6 +11,18 @@ const FAQ_DATA = [
   {
     q: "¿Qué diferencia hay entre un Modo y un Ritual?",
     a: "Un Modo es para cuando lo necesitás ahora: elegís qué apps dejar afuera y lo activás en el momento, por el tiempo que quieras. Un Ritual es una programación recurrente, por ejemplo dejar ciertas apps bloqueadas de lunes a viernes mientras trabajás, estudiás, cenás o dormís.",
+  },
+  {
+    q: "¿Qué pasa si pierdo mi tarjeta?",
+    a: "Podés usar la Salida de emergencia para recuperar el acceso a tus apps y vincular una nueva tarjeta Rituo.",
+  },
+  {
+    q: "¿Con qué teléfonos funciona Rituo?",
+    a: "Para iPhone con sistema operativo iOS 17 en adelante, y muy pronto para Android.",
+  },
+  {
+    q: "¿Cómo funciona Rituo?",
+    a: "Elegís qué apps querés dejar afuera y activás un Modo en el momento o programás un Ritual para que se active automáticamente durante tu semana. Mientras Rituo está activo, esas apps quedan bloqueadas. Si querés volver a usarlas antes de que termine, necesitás tu tarjeta.",
   },
   {
     q: "¿Puedo elegir qué apps bloquear?",
@@ -34,14 +43,6 @@ const FAQ_DATA = [
   {
     q: "¿La tarjeta necesita batería o cargarse?",
     a: "No. Rituo funciona mediante NFC, por lo que la tarjeta no lleva batería y no necesita cargarse.",
-  },
-  {
-    q: "¿Con qué teléfonos funciona Rituo?",
-    a: "Para iPhone con sistema operativo iOS 17 en adelante, y muy pronto para Android.",
-  },
-  {
-    q: "¿Qué pasa si pierdo mi tarjeta?",
-    a: "Podés usar la Salida de emergencia para recuperar el acceso a tus apps y vincular una nueva tarjeta Rituo.",
   },
   {
     q: "¿Rituo bloquea todo mi teléfono?",

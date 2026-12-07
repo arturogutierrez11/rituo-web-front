@@ -1,3 +1,4 @@
+import { CURRENCY, TRANSFER_DISCOUNT_PERCENT, UNIT_PRICE } from "@/data/pricing";
 import { formatCurrency } from "@/lib/format-currency";
 import { comboDiscountFor, comboDiscountRate } from "@/lib/payment";
 import { WHATSAPP_URL } from "@/lib/whatsapp";
@@ -5,9 +6,8 @@ import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 
 import { RtButton } from "./rt-button";
 
-/** Tiene que coincidir con el precio de tag-one en checkout.api (el checkout siempre cobra el de allá). */
-const UNIT_PRICE = 49990;
-const CURRENCY = "ARS";
+import { BuyButton } from "./buy-button";
+
 const COMBO_QUANTITIES = [2, 3];
 
 function comboPricing(quantity: number) {
@@ -41,7 +41,7 @@ export function Combos() {
                 <span className="rt-combo-card__badge">{pricing.percent}% OFF</span>
                 <h3>Combo x{quantity}</h3>
                 <p className="rt-combo-card__desc">
-                  {quantity} tarjetas Rituo con acceso lifetime a la app.
+                  {quantity} tarjetas Rituo, cada una con la app para siempre, sin abono mensual.
                 </p>
                 <div className="rt-combo-card__price">
                   <strong>{formatCurrency(pricing.total, CURRENCY)}</strong>
@@ -50,12 +50,9 @@ export function Combos() {
                 <p className="rt-combo-card__unit">
                   {formatCurrency(pricing.perUnit, CURRENCY)} cada una
                 </p>
-                <RtButton
-                  href={`/checkout?product=tag-one&quantity=${quantity}`}
-                  variant="primary"
-                >
+                <BuyButton quantity={quantity}>
                   Quiero el combo x{quantity}
-                </RtButton>
+                </BuyButton>
               </article>
             );
           })}
@@ -86,7 +83,7 @@ export function Combos() {
         </div>
 
         <p className="rt-combos__note">
-          Pagando por transferencia bancaria sumás un 10% de descuento extra.
+          Pagando por transferencia bancaria sumás un {TRANSFER_DISCOUNT_PERCENT}% de descuento extra.
         </p>
       </div>
     </section>

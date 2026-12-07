@@ -34,7 +34,7 @@ export const productsMarketing: ProductMarketing[] = [
     variant: "one",
     label: "Para empezar",
     packSize: 1,
-    features: ["Tarjeta rituo NFC + acceso lifetime a app"],
+    features: ["Tarjeta Rituo NFC + la app para siempre, sin abono mensual"],
     checkoutName: "rituo one",
   },
 ];

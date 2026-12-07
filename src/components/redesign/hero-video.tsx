@@ -1,3 +1,6 @@
+import { COMPATIBILITY, CURRENCY, TRANSFER_PRICE, UNIT_PRICE } from "@/data/pricing";
+import { formatCurrency } from "@/lib/format-currency";
+
 export function HeroVideo() {
   return (
     <section
@@ -69,21 +72,33 @@ export function HeroVideo() {
             color: "rgba(255,255,255,0.86)",
             fontSize: "clamp(15px,1.6vw,20px)",
             lineHeight: 1.6,
-            margin: "0 0 44px",
+            margin: "0 0 32px",
             maxWidth: 520,
             animation: "rt-fadeUp 1.1s var(--ease-calm, ease-out) 0.15s both",
           }}
         >
           Rituo pone una decisión entre vos y las apps que te distraen.
         </p>
-        <a
-          href="#hero"
-          aria-label="Descubrir Rituo"
-          className="rt-btn rt-btn--on-dark"
+        <div
+          className="rt-hero-offer"
           style={{ animation: "rt-fadeUp 1.1s var(--ease-calm, ease-out) 0.3s both" }}
         >
-          Descubrir Rituo <span aria-hidden="true">→</span>
-        </a>
+          <p className="rt-hero-offer__price">
+            <strong>{formatCurrency(UNIT_PRICE, CURRENCY)}</strong>
+            <span>
+              {formatCurrency(TRANSFER_PRICE, CURRENCY)} por transferencia · Envío gratis
+            </span>
+          </p>
+          <div className="rt-hero-offer__actions">
+            <a href="#producto" className="rt-btn rt-btn--on-dark">
+              Comprar Rituo <span aria-hidden="true">→</span>
+            </a>
+            <a href="#como-funciona" className="rt-hero-offer__link">
+              Cómo funciona
+            </a>
+          </div>
+          <p className="rt-hero-offer__note">{COMPATIBILITY} · Android, muy pronto</p>
+        </div>
       </div>
 
       <div
