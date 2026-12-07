@@ -3102,7 +3102,11 @@ main { position: relative; z-index: 1; }
 
 .fullarg-box__tracking p.is-ok { color: #a8e0b4; }
 
-.fullarg-box--sent .order-action { justify-self: start; }
+.fullarg-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
 .fullarg-send {
   display: flex;

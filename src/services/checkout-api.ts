@@ -201,6 +201,7 @@ async function postOrderAction(
     | "shipping-label/reset"
     | "send-to-fullarg"
     | "resend-shipped-email"
+    | "sync-fullarg"
     | "reserve-stock"
     | "assign-dispatcher",
   body?: unknown,
@@ -281,6 +282,10 @@ export function sendOrderToFullarg(
     ...(options.shippingMethod ? { shippingMethod: options.shippingMethod } : {}),
     ...(options.quantity ? { quantity: options.quantity } : {}),
   });
+}
+
+export function syncFullarg(orderId: string): Promise<Order> {
+  return postOrderAction(orderId, "sync-fullarg");
 }
 
 export function resendShippedEmail(orderId: string): Promise<Order> {

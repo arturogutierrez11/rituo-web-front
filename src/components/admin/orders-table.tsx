@@ -66,6 +66,23 @@ function FullargLogo() {
   );
 }
 
+/** Qué mostrar como seguimiento: Flex (envío en el día) no tiene número, los correos sí. */
+function trackingSummary(order: Order): string {
+  if (order.shippingTrackingNumber) {
+    return `${order.shippingTrackingNumber}${order.shippingCarrier ? ` · ${order.shippingCarrier}` : ""}`;
+  }
+
+  if (order.shippingCarrier && /flex/i.test(order.shippingCarrier)) {
+    return `${order.shippingCarrier} · entrega en el día (no tiene número de seguimiento)`;
+  }
+
+  if (order.shippingCarrier) {
+    return `${order.shippingCarrier} · todavía sin número de seguimiento`;
+  }
+
+  return "Todavía sin datos: Fullarg los informa cuando despacha.";
+}
+
 const CHANNEL_LABELS: Record<Order["salesChannel"], string> = {
   mercadopago: "Mercado Pago",
   bank_transfer: "Transferencia",
@@ -221,6 +238,7 @@ export function OrdersTable({
       | "shipping-label/reset"
       | "send-to-fullarg"
       | "resend-shipped-email"
+      | "sync-fullarg"
       | "reserve-stock"
       | "assign-dispatcher",
     body?: unknown,
@@ -299,49 +317,56 @@ export function OrdersTable({
 
           <div className="fullarg-box__tracking">
             <span>Seguimiento</span>
-            {order.shippingTrackingNumber ? (
-              <p>
-                <strong>{order.shippingTrackingNumber}</strong>
-                {order.shippingCarrier ? ` · ${order.shippingCarrier}` : ""}
-              </p>
-            ) : (
-              <p>Todavía sin número: Fullarg lo informa cuando despacha.</p>
-            )}
+            <p>{trackingSummary(order)}</p>
 
             <span>Mail al comprador</span>
-            <p
-              className={order.shippedEmailSentAt ? "is-ok" : undefined}
-            >
+            <p className={order.shippedEmailSentAt ? "is-ok" : undefined}>
               {order.shippedEmailSentAt
                 ? `Enviado a ${order.customerEmail} el ${formatDateTime(order.shippedEmailSentAt)}`
-                : order.shippingTrackingNumber
+                : order.shippingTrackingNumber || order.shippingCarrier
                   ? "Todavía no se envió."
-                  : "Sale solo cuando llegue el número de seguimiento."}
+                  : "Sale solo cuando Fullarg despache la orden."}
             </p>
           </div>
 
-          {order.shippingTrackingNumber && (
+          <div className="fullarg-box__actions">
             <button
               className="order-action"
               disabled={isLoading}
               onClick={() => {
                 if (
+                  order.shippedEmailSentAt ||
                   window.confirm(
-                    `Se le ${order.shippedEmailSentAt ? "reenvía" : "envía"} a ${order.customerEmail} el mail con el número de seguimiento ${order.shippingTrackingNumber}. ¿Confirmás?`,
+                    `Se consulta a Fullarg cómo va la orden. Si ya la despacharon, se le manda el mail de envío a ${order.customerEmail} (una sola vez). ¿Confirmás?`,
                   )
                 ) {
-                  void runAction(order.id, "resend-shipped-email");
+                  void runAction(order.id, "sync-fullarg");
                 }
               }}
               type="button"
             >
-              {isLoading
-                ? "Enviando…"
-                : order.shippedEmailSentAt
-                  ? "Reenviar mail de seguimiento"
-                  : "Enviar mail de seguimiento"}
+              {isLoading ? "Consultando…" : "Sincronizar con Fullarg"}
             </button>
-          )}
+
+            {(order.shippingTrackingNumber || order.shippingCarrier) && (
+              <button
+                className="order-action"
+                disabled={isLoading}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Se le ${order.shippedEmailSentAt ? "reenvía" : "envía"} a ${order.customerEmail} el mail de envío${order.shippingTrackingNumber ? ` con el seguimiento ${order.shippingTrackingNumber}` : ""}. ¿Confirmás?`,
+                    )
+                  ) {
+                    void runAction(order.id, "resend-shipped-email");
+                  }
+                }}
+                type="button"
+              >
+                {order.shippedEmailSentAt ? "Reenviar mail de envío" : "Enviar mail de envío"}
+              </button>
+            )}
+          </div>
         </section>
       );
     }
