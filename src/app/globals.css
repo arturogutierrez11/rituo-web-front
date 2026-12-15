@@ -4037,6 +4037,52 @@ main { position: relative; z-index: 1; }
   background: white;
 }
 
+.legal-public--text {
+  align-content: start;
+}
+
+.legal-public__article {
+  display: grid;
+  gap: 32px;
+  padding: clamp(22px, 4vw, 44px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: rgba(7, 13, 31, 0.76);
+  line-height: 1.65;
+}
+
+.legal-public__article section {
+  display: grid;
+  max-width: 68ch;
+  gap: 12px;
+}
+
+.legal-public__article h2 {
+  font-size: 1.15rem;
+}
+
+.legal-public__article ol,
+.legal-public__article ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.legal-public__article ol {
+  list-style: decimal;
+}
+
+.legal-public__article ul {
+  list-style: disc;
+}
+
+.legal-public__article a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 1120px) {
   .admin-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
