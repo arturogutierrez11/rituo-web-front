@@ -50,8 +50,8 @@ export default function PrivacyPolicyPage() {
           <span>Versión 1.2</span>
           <h1>Política de privacidad</h1>
           <p>
-            App rituo para iPhone y Android, y Tarjeta NFC asociada. República
-            Argentina.
+            App rituo para iPhone y Android, y Tarjeta NFC asociada. Publicada el
+            15 de diciembre de 2026.
           </p>
         </div>
       </header>
