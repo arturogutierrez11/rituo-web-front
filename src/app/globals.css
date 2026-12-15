@@ -4061,6 +4061,29 @@ main { position: relative; z-index: 1; }
   font-size: 1.15rem;
 }
 
+.legal-public__article h3 {
+  margin-top: 10px;
+  font-size: 1rem;
+}
+
+.legal-public__table {
+  overflow-x: auto;
+}
+
+.legal-public__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.legal-public__table th,
+.legal-public__table td {
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
 .legal-public__article ol,
 .legal-public__article ul {
   display: grid;
