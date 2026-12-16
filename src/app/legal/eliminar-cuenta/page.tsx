@@ -91,11 +91,10 @@ export default function DeleteAccountPage() {
         <section>
           <h2>Más información</h2>
           <p>
-            Podés leer nuestra{" "}
-            <Link href="/legal/politica-de-privacidad">
-              Política de privacidad
-            </Link>{" "}
-            o <Link href="/soporte">contactar a soporte</Link>.
+            Podés leer nuestra política de privacidad para{" "}
+            <Link href="/legal/politica-de-privacidad-android">Android</Link> o
+            para <Link href="/legal/politica-de-privacidad">iPhone</Link>, o{" "}
+            <Link href="/soporte">contactar a soporte</Link>.
           </p>
         </section>
       </article>
